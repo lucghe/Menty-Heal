@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import AppHeader from './components/AppHeader'
 import HomePage from './pages/HomePage'
 import JournalPage from './pages/JournalPage'
+
+function PageTitle() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const pageName = pathname === '/journal' ? 'Journal' : 'Overview'
+    document.title = `${pageName} | Menty-Heal: An HTTP Cats Collab`
+  }, [pathname])
+
+  return null
+}
 
 // These HTTP status codes choose the cat image for each entry.
 const catStatusCodes = [
@@ -11,22 +22,8 @@ const catStatusCodes = [
 ]
 
 export default function App() {
-  // Load saved entries once and give older entries a cat code if they do not have one.
-  const [entries, setEntries] = useState(() =>
-    JSON.parse(localStorage.getItem('menty-heal-entries') || '[]').map(
-      (entry) => ({
-        ...entry,
-        imageCode:
-          entry.imageCode ??
-          catStatusCodes[Math.floor(Math.random() * catStatusCodes.length)],
-      }),
-    ),
-  )
-
-  // Save the journal whenever its entries change.
-  useEffect(() => {
-    localStorage.setItem('menty-heal-entries', JSON.stringify(entries))
-  }, [entries])
+  // Entries stay in memory and reset when the page reloads.
+  const [entries, setEntries] = useState([])
 
   function addEntry(entry) {
     // Add a random cat code and put the newest entry at the start of the list.
@@ -41,6 +38,7 @@ export default function App() {
   // BrowserRouter keeps the page content in sync with the current URL.
   return (
     <BrowserRouter>
+      <PageTitle />
       <div className="min-h-screen bg-[#f7f8f5] text-slate-800">
         <AppHeader />
         <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8">

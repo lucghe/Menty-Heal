@@ -4,9 +4,9 @@ This React version of Menty-Heal lets you record a mood, its intensity, the
 date, and the time of day. The overview shows check-in counts by time of day,
 average intensity for each mood, a word cloud based on each mood's total
 intensity, and the four latest entries. Every entry also gets a random HTTP Cat
-image, meant to add a little joy. Entries stay in this browser's `localStorage`,
-and loading the cat images requires an internet connection. Do not enter real
-patient data.
+image, meant to add a little joy. Entries stay in React state while the page is
+open and reset when it reloads. Loading the cat images requires an internet
+connection. Do not enter real patient data.
 
 ## Getting started
 
@@ -21,11 +21,13 @@ Open the link shown in the terminal (usually http://localhost:5173).
 
 - **Pages:** React Router shows the overview at `/` and the journal at
   `/journal`. The header links switch pages without a full page reload.
+- **Page title:** `PageTitle` uses `useEffect` to update the browser tab title
+  when the route changes.
 - **Form:** The journal form has controlled fields for mood, time of day, date,
   and mood intensity from 1 to 10. React state holds each field while you edit.
-- **Saving:** `App.jsx` owns the shared entry list. `useEffect` saves it to this
-  browser's `localStorage`, so entries remain after a refresh. This is not a
-  connection to the Node.js app or a server.
+- **Entry state:** `App.jsx` owns the shared entry list in React state. Entries
+  remain while the page is open and reset after a refresh. The app does not use
+  browser storage or connect to the Node.js app or a server.
 - **Cat images:** Each entry has a randomly selected HTTP status code saved
   with it. `EntryList.jsx` uses that code to load an image from
   `https://http.cat/<status-code>`. Older entries without a code receive one
@@ -45,8 +47,7 @@ Open the link shown in the terminal (usually http://localhost:5173).
 ## Follow one check-in through the code
 
 1. `main.jsx` mounts `<App />` inside the page's `root` element.
-2. `App.jsx` loads saved entries into `useState`. It also adds a random image
-   code to older entries that do not have one.
+2. `App.jsx` starts the shared entry list as an empty array in `useState`.
 3. `BrowserRouter` reads the URL and shows `HomePage` at `/` or `JournalPage`
    at `/journal`. `AppHeader` contains the links between them.
 4. `JournalPage` passes `onAddEntry` to `EntryForm`. The form keeps its four
@@ -55,12 +56,12 @@ Open the link shown in the terminal (usually http://localhost:5173).
    calls `onAddEntry` with a new entry object.
 6. `App` adds a random cat image code, puts the entry at the start of the list,
    and updates `entries`. React then renders the new state on both pages.
-7. The `useEffect` in `App.jsx` saves the updated list in `localStorage`.
-   `HomePage` calculates its statistics from `entries`, and `EntryList` turns
-   entries into cards.
+7. `PageTitle` uses `useEffect` to keep the browser tab title in sync with the
+   current route. `HomePage` calculates statistics from `entries`, and
+   `EntryList` turns entries into cards.
 
 The key data flow is: **form state -> callback prop -> App state -> page props
--> rendered cards and statistics -> localStorage**.
+-> rendered cards and statistics**. Entries are held in memory only.
 
 ## Step 1: Pick a small idea
 
@@ -81,7 +82,7 @@ Keep it simple. A working small project beats a broken big one. Ideas:
 | 10     | At least 3 components                     | Create them in `src/components/`.                                                                                             |
 | 10     | At least 2x `useState`                    | For example a list of entries and the text of an input.                                                                       |
 | 10     | Input handling in a form field            | A controlled `<input>` (see below).                                                                                           |
-| 10     | At least 1x `useEffect` or `useCallback`  | For example, save your list to `localStorage` (see below).                                                                    |
+| 10     | At least 1x `useEffect` or `useCallback`  | For example, synchronize the browser tab title with the current route using `useEffect`.                                      |
 | 10     | Proper folder structure                   | See below.                                                                                                                    |
 
 ## Folder structure
@@ -188,19 +189,26 @@ function addEntry(text) {
 <EntryList entries={entries} />
 ```
 
-### useEffect (save to localStorage)
+### useEffect (update the browser tab title)
 
 ```jsx
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 
-const [entries, setEntries] = useState(() =>
-  JSON.parse(localStorage.getItem('entries') || '[]'),
-)
+function PageTitle() {
+  const { pathname } = useLocation()
 
-useEffect(() => {
-  localStorage.setItem('entries', JSON.stringify(entries))
-}, [entries]) // runs every time `entries` changes
+  useEffect(() => {
+    const pageName = pathname === '/journal' ? 'Journal' : 'Overview'
+    document.title = `${pageName} | Menty-Heal`
+  }, [pathname])
+
+  return null
+}
 ```
+
+Place `PageTitle` inside `BrowserRouter`. When the route changes, the effect
+updates the browser tab title.
 
 ## Tips
 
@@ -222,6 +230,6 @@ useEffect(() => {
 
 - **Tool used:** GitHub Copilot in VS Code
 - **What I used it for:** Adapting my Menty-Heal journal idea from Node.js to React, including routing, the form, responsive styling, random HTTP Cat images, overview statistics, code comments, and this README.
-- **What I learned:** `App` owns the shared entries and passes them to pages through props. The form uses controlled inputs and a callback to add entries. `useEffect` saves them in `localStorage`. The overview groups entries by mood and time of day to calculate averages, word sizes, and counts.
+- **What I learned:** `App` owns the shared entries in React state and passes them to pages through props. The form uses controlled inputs and a callback to add entries. `PageTitle` uses `useEffect` to update the browser tab title when the route changes. Entries reset when the page reloads. The overview groups entries by mood and time of day to calculate averages, word sizes, and counts.
 - **Testing:** `npm run lint` and `npm run build` passed.
 - **What the AI got wrong:** It initially replaced too much of the starter README. I restored the assignment guidance I wanted to keep.
