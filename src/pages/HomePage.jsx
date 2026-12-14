@@ -154,7 +154,7 @@ export default function HomePage({ entries }) {
             </Link>
           )}
         </div>
-        <EntryList entries={entries.slice(0, 3)} />
+        <EntryList entries={entries.slice(0, 4)} />
       </section>
     </div>
   )
