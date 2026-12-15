@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import EntryList from '../components/EntryList'
+import StatCard from '../components/StatCard'
 
 export default function HomePage({ entries }) {
   // Count entries in each time period for the Check-ins card.
@@ -54,7 +55,7 @@ export default function HomePage({ entries }) {
       </section>
 
       <section aria-label="Journal summary" className="grid gap-4 sm:grid-cols-3">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <StatCard>
           <div className="flex items-center gap-3">
             <p className="text-3xl font-semibold tracking-tight text-slate-900">
               {entries.length}
@@ -82,8 +83,8 @@ export default function HomePage({ entries }) {
               ))}
             </div>
           </div>
-        </article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        </StatCard>
+        <StatCard>
           <p className="text-sm font-medium text-slate-500">
             Average intensity by mood
           </p>
@@ -106,8 +107,8 @@ export default function HomePage({ entries }) {
               Add a check-in to see mood averages.
             </p>
           )}
-        </article>
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        </StatCard>
+        <StatCard>
           <p className="text-sm font-medium text-slate-500">Mood word cloud</p>
           {moodAverages.length > 0 ? (
             <div className="mt-2 flex min-h-20 flex-wrap items-center justify-center gap-x-3 gap-y-1">
@@ -132,7 +133,7 @@ export default function HomePage({ entries }) {
           <p className="mt-2 text-xs text-slate-500">
             Bigger words mean more check-ins and stronger intensity.
           </p>
-        </article>
+        </StatCard>
       </section>
 
       <section>

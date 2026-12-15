@@ -1,19 +1,9 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppHeader from './components/AppHeader'
+import PageTitle from './components/PageTitle'
 import HomePage from './pages/HomePage'
 import JournalPage from './pages/JournalPage'
-
-function PageTitle() {
-  const { pathname } = useLocation()
-
-  useEffect(() => {
-    const pageName = pathname === '/journal' ? 'Journal' : 'Overview'
-    document.title = `${pageName} | Menty-Heal: An HTTP Cats Collab`
-  }, [pathname])
-
-  return null
-}
 
 // These HTTP status codes choose the cat image for each entry.
 const catStatusCodes = [

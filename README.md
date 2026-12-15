@@ -1,12 +1,14 @@
 # Menty-Heal: React Mood Journal
 
-This React version of Menty-Heal lets you record a mood, its intensity, the
-date, and the time of day. The overview shows check-in counts by time of day,
-average intensity for each mood, a word cloud based on each mood's total
-intensity, and the four latest entries. Every entry also gets a random HTTP Cat
-image, meant to add a little joy. Entries stay in React state while the page is
-open and reset when it reloads. Loading the cat images requires an internet
-connection. Do not enter real patient data.
+Menty-Heal is a React mood journal inspired by the original [Node.js
+project](https://github.com/lucghe/mental-health-mini-journal). Users can record
+a mood, its intensity, the date, and the time of day. The overview shows
+check-in counts, average intensity by mood, a word cloud sized by total
+intensity, and the four latest entries. Each entry includes a random HTTP Cat
+image. Entries are held in React state and reset on refresh. Cat images require
+an internet connection. Do not enter real patient data.
+
+
 
 ## Getting started
 
@@ -26,22 +28,21 @@ Open the link shown in the terminal (usually http://localhost:5173).
 - **Form:** The journal form has controlled fields for mood, time of day, date,
   and mood intensity from 1 to 10. React state holds each field while you edit.
 - **Entry state:** `App.jsx` owns the shared entry list in React state. Entries
-  remain while the page is open and reset after a refresh. The app does not use
-  browser storage or connect to the Node.js app or a server.
+  remain while the page is open and reset after a refresh.
 - **Cat images:** Each entry has a randomly selected HTTP status code saved
   with it. `EntryList.jsx` uses that code to load an image from
-  `https://http.cat/<status-code>`. Older entries without a code receive one
-  when the app loads. The cats are meant to offer a small moment of uplift.
+  `https://http.cat/<status-code>`. The cats are meant to offer a small moment
+  of joy with each entry.
 - **Overview statistics:** The Check-ins card shows the total and counts for
   Morning, Afternoon, Evening, and Night. The average card calculates the mean
   intensity for each mood. Word size is based on the sum of intensity ratings
   for that mood, so both more entries and higher ratings increase its size.
   The overview also shows the four newest entries.
 - **Entry cards:** Square cards show the cat image, mood, intensity, date, and
-  time of day. The Journal page shows every entry.
+  time of day. The Journal page shows all entries.
 - **Styling:** Tailwind CSS styles the pages and makes the form and card grids
   adapt to smaller and larger screens. The form controls have larger tap
-  targets, and its fields stack on small screens.
+  targets and its fields stack on small screens.
 - **Privacy:** Do not enter real patient data.
 
 ## Follow one check-in through the code
@@ -63,6 +64,7 @@ Open the link shown in the terminal (usually http://localhost:5173).
 The key data flow is: **form state -> callback prop -> App state -> page props
 -> rendered cards and statistics**. Entries are held in memory only.
 
+# Overall Assessment Instructions
 ## Step 1: Pick a small idea
 
 Keep it simple. A working small project beats a broken big one. Ideas:
@@ -94,16 +96,19 @@ src/
   index.css
   components/
     AppHeader.jsx
+    EntryCard.jsx
     EntryForm.jsx
     EntryList.jsx
+    PageTitle.jsx
     StatCard.jsx
   pages/
     HomePage.jsx
     JournalPage.jsx
 ```
 
-`StatCard.jsx` is a generic card component. The current overview uses custom
-markup for its statistics cards.
+`StatCard.jsx` provides the shared card shell for the three overview statistics
+cards. `EntryList.jsx` renders the same cat entry card on the overview and
+journal pages.
 
 Rules of thumb:
 
@@ -226,10 +231,10 @@ updates the browser tab title.
 2. Zip the project as `a2_<lastname>_<firstname>.zip`.
 3. Upload it to eCampus within the time window. There is no late submission.
 
-## AI Log
+# AI Log
 
 - **Tool used:** GitHub Copilot in VS Code
-- **What I used it for:** Adapting my Menty-Heal journal idea from Node.js to React, including routing, the form, responsive styling, random HTTP Cat images, overview statistics, code comments, and this README.
-- **What I learned:** `App` owns the shared entries in React state and passes them to pages through props. The form uses controlled inputs and a callback to add entries. `PageTitle` uses `useEffect` to update the browser tab title when the route changes. Entries reset when the page reloads. The overview groups entries by mood and time of day to calculate averages, word sizes, and counts.
+- **What I used it for:** Adapting the Node.js journal to React, building the pages and form, adding styling, HTTP Cat images and overview statistics, commenting on the code, and updating this README. I also asked for word-cloud sizing to reflect how often each mood appears and its intensity.
+- **What I learned:** `App` stores entries in React state and passes them to both pages. The form uses controlled inputs and a callback; `PageTitle` updates the browser tab when the route changes. Entries reset on refresh, so old entries do not need image codes added. `EntryList` shares the cat card across both pages, and `StatCard` wraps the three overview statistic cards. The overview calculates mood averages and counts; word size is based on each mood's total intensity.
 - **Testing:** `npm run lint` and `npm run build` passed.
-- **What the AI got wrong:** It initially replaced too much of the starter README. I restored the assignment guidance I wanted to keep.
+- **What the AI got wrong:** It suggested localStorage, but entries should stay in React state and reset when the page is refreshed. I also questioned the `404` fallback for entries without an image code and the claim that older entries receive a code when the app loads; neither is needed when entries aren't saved between refreshes, so I asked to remove both. The overview used custom markup for its three statistic cards even though `StatCard.jsx` already existed, so I asked to use that shared component.
