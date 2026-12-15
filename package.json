@@ -1,7 +1,7 @@
 {
-  "name": "a2_base",
+  "name": "a2-gheorghita-lucian-menty-heal",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
