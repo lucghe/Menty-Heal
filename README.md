@@ -8,7 +8,13 @@ intensity, and the four latest entries. Each entry includes a random HTTP Cat
 image. Entries are held in React state and reset on refresh. Cat images require
 an internet connection. Do not enter real patient data.
 
+## Screenshots
 
+The screenshots show the app with a sample check-in.
+
+![Overview page](screenshots/overview.png)
+
+![Journal page](screenshots/journal.png)
 
 ## Getting started
 
