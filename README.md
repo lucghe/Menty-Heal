@@ -64,30 +64,17 @@ Open the link shown in the terminal (usually http://localhost:5173).
 The key data flow is: **form state -> callback prop -> App state -> page props
 -> rendered cards and statistics**. Entries are held in memory only.
 
-# Overall Assessment Instructions
-## Step 1: Pick a small idea
+## AI Log
 
-Keep it simple. A working small project beats a broken big one. Ideas:
+- **Tool used:** GitHub Copilot in VS Code
+- **What I used it for:** Adapting the Node.js journal to React, building the pages and form, adding styling, HTTP Cat images and overview statistics, commenting on the code, and updating this README. I also asked for word-cloud sizing to reflect how often each mood appears and its intensity.
+- **What I learned:** `App` stores entries in React state and passes them to both pages. The form uses controlled inputs and a callback; `PageTitle` updates the browser tab when the route changes. Entries reset on refresh, so old entries do not need image codes added. `EntryList` shares the cat card across both pages, and `StatCard` wraps the three overview statistic cards. The overview calculates mood averages and counts; word size is based on each mood's total intensity.
+- **Testing:** `npm run lint` and `npm run build` passed.
+- **What the AI got wrong:** It suggested localStorage, but entries should stay in React state and reset when the page is refreshed. I also questioned the `404` fallback for entries without an image code and the claim that older entries receive a code when the app loads; neither is needed when entries aren't saved between refreshes, so I asked to remove both. The overview used custom markup for its three statistic cards even though `StatCard.jsx` already existed, so I asked to use that shared component.
 
-- Symptom, vitals or medication logger
-- Patient check-in form for a clinic
-- Doctor appointment booking
-- ...
+## Overall Assessment Instructions
 
-## Step 2: Work through the checklist (100 points)
-
-| Points | Requirement                               | What to do                                                                                                                    |
-| ------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 20     | Proper React setup and on-time submission | Already done. Just submit on time and as described in this file.                                                              |
-| 20     | React Router with 2+ pages                | React Router is installed for you and the BrowserRouter with Links and Routes is initiated in App. Extend it for more pages!! |
-| 10     | Basic styling                             | Use Tailwind classes, e.g. `className="p-4 bg-blue-100 rounded"`. You may use AI to help you styling your project.            |
-| 10     | At least 3 components                     | Create them in `src/components/`.                                                                                             |
-| 10     | At least 2x `useState`                    | For example a list of entries and the text of an input.                                                                       |
-| 10     | Input handling in a form field            | A controlled `<input>` (see below).                                                                                           |
-| 10     | At least 1x `useEffect` or `useCallback`  | For example, synchronize the browser tab title with the current route using `useEffect`.                                      |
-| 10     | Proper folder structure                   | See below.                                                                                                                    |
-
-## Folder structure
+### Folder structure
 
 ```
 src/
@@ -106,9 +93,34 @@ src/
     JournalPage.jsx
 ```
 
-`StatCard.jsx` provides the shared card shell for the three overview statistics
-cards. `EntryList.jsx` renders the same cat entry card on the overview and
-journal pages.
+- `src/` contains the app's source code.
+- `main.jsx` mounts `App` and imports the global stylesheet.
+- `App.jsx` sets up the routes, holds the entries in state, and assigns each
+  new entry a random cat image code.
+- `index.css` imports Tailwind CSS.
+- `components/` contains reusable interface components:
+  - `AppHeader.jsx` displays the app name and page navigation.
+  - `EntryCard.jsx` displays one entry with its cat image and details.
+  - `EntryForm.jsx` collects a mood, intensity, date, and time of day.
+  - `EntryList.jsx` displays a list of entry cards or an empty-state message.
+  - `PageTitle.jsx` updates the browser tab title when the route changes.
+  - `StatCard.jsx` provides the shared card shell for the overview statistics.
+- `pages/` contains the components shown by the routes:
+  - `HomePage.jsx` shows the overview, statistics, and four latest entries.
+  - `JournalPage.jsx` shows the entry form and the full journal.
+
+### The checklist (100 points)
+
+| Points | Requirement                               | What to do                                                                                                                    |
+| ------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 20     | Proper React setup and on-time submission | Already done. Just submit on time and as described in this file.                                                              |
+| 20     | React Router with 2+ pages                | React Router is installed for you and the BrowserRouter with Links and Routes is initiated in App. Extend it for more pages!! |
+| 10     | Basic styling                             | Use Tailwind classes, e.g. `className="p-4 bg-blue-100 rounded"`. You may use AI to help you styling your project.            |
+| 10     | At least 3 components                     | Create them in `src/components/`.                                                                                             |
+| 10     | At least 2x `useState`                    | For example a list of entries and the text of an input.                                                                       |
+| 10     | Input handling in a form field            | A controlled `<input>` (see below).                                                                                           |
+| 10     | At least 1x `useEffect` or `useCallback`  | For example, synchronize the browser tab title with the current route using `useEffect`.                                      |
+| 10     | Proper folder structure                   | See below.                                                                                                                    |
 
 Rules of thumb:
 
@@ -116,9 +128,9 @@ Rules of thumb:
 - A page is a component that is shown on a route.
 - A component is a smaller piece that a page uses.
 
-## Code examples
+### Code examples
 
-### Add a new page
+#### Add a new page
 
 1. Create `src/pages/LogPage.jsx`:
 
@@ -137,7 +149,7 @@ import LogPage from './pages/LogPage'
 <Route path="/log" element={<LogPage />} />
 ```
 
-### Component with props
+#### Component with props
 
 ```jsx
 // src/components/EntryList.jsx
@@ -154,7 +166,7 @@ export default function EntryList({ entries }) {
 
 Use it: `<EntryList entries={entries} />`
 
-### useState + form input
+#### useState + form input
 
 ```jsx
 import { useState } from 'react'
@@ -194,7 +206,7 @@ function addEntry(text) {
 <EntryList entries={entries} />
 ```
 
-### useEffect (update the browser tab title)
+#### useEffect (update the browser tab title)
 
 ```jsx
 import { useEffect } from 'react'
@@ -215,7 +227,7 @@ function PageTitle() {
 Place `PageTitle` inside `BrowserRouter`. When the route changes, the effect
 updates the browser tab title.
 
-## Tips
+### Tips
 
 - Build step by step: get one small thing working, then add the next.
 - Never change state directly (`entries.push(...)`). Always use the setter (`setEntries([...entries, x])`).
@@ -224,17 +236,3 @@ updates the browser tab title.
 - Run `npm run lint` before submitting to catch simple mistakes.
 - Don't use real patient data. Use made-up examples.
 - Your code may become an exam question, so only submit what you understand. If you use AI, ask it to explain every line.
-
-## Submission
-
-1. Delete the `node_modules` folder (do **not** include it).
-2. Zip the project as `a2_<lastname>_<firstname>.zip`.
-3. Upload it to eCampus within the time window. There is no late submission.
-
-# AI Log
-
-- **Tool used:** GitHub Copilot in VS Code
-- **What I used it for:** Adapting the Node.js journal to React, building the pages and form, adding styling, HTTP Cat images and overview statistics, commenting on the code, and updating this README. I also asked for word-cloud sizing to reflect how often each mood appears and its intensity.
-- **What I learned:** `App` stores entries in React state and passes them to both pages. The form uses controlled inputs and a callback; `PageTitle` updates the browser tab when the route changes. Entries reset on refresh, so old entries do not need image codes added. `EntryList` shares the cat card across both pages, and `StatCard` wraps the three overview statistic cards. The overview calculates mood averages and counts; word size is based on each mood's total intensity.
-- **Testing:** `npm run lint` and `npm run build` passed.
-- **What the AI got wrong:** It suggested localStorage, but entries should stay in React state and reset when the page is refreshed. I also questioned the `404` fallback for entries without an image code and the claim that older entries receive a code when the app loads; neither is needed when entries aren't saved between refreshes, so I asked to remove both. The overview used custom markup for its three statistic cards even though `StatCard.jsx` already existed, so I asked to use that shared component.
