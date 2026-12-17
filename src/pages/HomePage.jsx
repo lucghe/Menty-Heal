@@ -27,7 +27,10 @@ export default function HomePage({ entries }) {
     intensityTotal: totals.total,
     count: totals.count,
   })).sort((first, second) => second.intensityTotal - first.intensityTotal)
-  // Scale word sizes from the smallest size up to the largest mood total.
+  /* Scale word sizes from the smallest size up to the largest mood total.
+  Fallback: use 1 when there’s no value to the left; ?? 1 handles a missing value (undefined or null)
+  ?. is optional chaining. moodAverages[0]?.intensityTotal means “get intensityTotal if the first item exists; otherwise return undefined.”
+  ?? is the nullish coalescing operator. value ?? 1 means “use 1 only if value is null or undefined.” A value of 0 would stay 0.*/
   const maxMoodIntensity = moodAverages[0]?.intensityTotal ?? 1
 
   return (
